@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valve — take an everyday thing apart, piece by piece</title>
+    <meta name="description" content="Open up a mechanical pencil, a bicycle brake or a USB stick layer by layer and find out what every part is actually for. Facts are fixed; only the wording and the questions come from the model." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1412'/%3E%3Cpath d='M14 40h36M20 40l-6-14M44 40l6-14' stroke='%237ee0b2' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='5' fill='%23e8f5ec'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <header class="top">
+        <a class="brand" href="./" aria-label="Valve, home">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M4 22h24M10 22l-4-9M22 22l4-9" fill="none" stroke="#7ee0b2" stroke-width="2.4" stroke-linecap="round" />
+                <circle cx="16" cy="22" r="3.2" fill="#e8f5ec" />
+            </svg>
+            <span class="brand-word">Valve</span>
+            <span class="brand-sub">take it apart</span>
+        </a>
+        <div class="conn-wrap">
+            <span class="conn-dot" id="connDot" aria-hidden="true"></span>
+            <polli-connect id="connect" budget="2" expiry="7" models="text,image" label="Connect Pollinations"></polli-connect>
+        </div>
+    </header>
+
+    <main id="app">
+        <!-- ============ PICK ============ -->
+        <section id="view-pick" class="view">
+            <div class="hero">
+                <div>
+                    <p class="eyebrow"><span class="dot"></span>Quest #24040 · take it apart</p>
+                    <h1>Open something ordinary<br />until you can see <em>why it works</em>.</h1>
+                    <p class="lede">
+                        Three everyday objects, each in a dozen pieces. Pick a layer, pull it open, and the explanation
+                        for one part arrives at a time. <strong>The facts are fixed</strong> — the model only writes the
+                        explanation and the question, so nothing you learn here is invented.
+                    </p>
+                    <div class="cta-row">
+                        <span class="hint" id="pickHint">Connect Pollinations in the top right to start. Playing costs about $0.003 of your own balance per object.</span>
+                    </div>
+                </div>
+                <div class="specimen glass" aria-hidden="true">
+                    <div class="spec-top"><span class="mono">SPECIMEN 001</span><span class="mono">0.5 MM</span></div>
+                    <div class="spec-art" id="heroArt"></div>
+                    <p class="spec-foot">Layer 0 → layer 2. Every labelled part is a real part, not a drawing of one.</p>
+                </div>
+            </div>
+            <div class="grid" id="itemGrid"></div>
+            <div class="rules">
+                <div class="rule"><span class="n">01</span><h3>Open, don't scroll</h3><p>Each item has layers. A layer only unlocks when you have read the parts inside the one before it.</p></div>
+                <div class="rule"><span class="n">02</span><h3>One part, one test</h3><p>Every part you open comes with a question about what it does. Wrong answers show you the right one — no penalty except pride.</p></div>
+                <div class="rule"><span class="n">03</span><h3>Facts are not generated</h3><p>The parts, materials and facts live in a fixed list. The model rewords and quizzes; it cannot add a part that isn't there.</p></div>
+            </div>
+        </section>
+
+        <!-- ============ OPEN ============ -->
+        <section id="view-open" class="view" hidden>
+            <div class="open-head">
+                <div>
+                    <p class="eyebrow"><span class="dot"></span><span id="openKicker">SPECIMEN</span></p>
+                    <h2 class="open-title" id="openTitle">—</h2>
+                    <p class="open-blurb" id="openBlurb"></p>
+                </div>
+                <div class="open-meter">
+                    <div class="meter-ring" id="meterRing" aria-hidden="true"><span id="meterNum">0%</span></div>
+                    <p class="mono meter-cap">OPENED</p>
+                </div>
+            </div>
+
+            <div class="layers" id="layers"></div>
+
+            <div class="open-foot">
+                <button class="btn ghost" id="backBtn" type="button">← Other objects</button>
+                <button class="btn primary" id="quizBtn" type="button" disabled>Reassemble quiz →</button>
+            </div>
+        </section>
+
+        <!-- ============ PART PANEL (overlay) ============ -->
+        <div class="sheet" id="sheet" hidden>
+            <div class="sheet-card glass" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+                <button class="sheet-x" id="sheetX" type="button" aria-label="Close">×</button>
+                <div class="sheet-art" id="sheetArt"></div>
+                <p class="mono sheet-layer" id="sheetLayer">LAYER 1</p>
+                <h3 class="sheet-name" id="sheetName">—</h3>
+                <dl class="sheet-facts">
+                    <div><dt>What it is for</dt><dd id="sheetRole">—</dd></div>
+                    <div><dt>Material</dt><dd id="sheetMat">—</dd></div>
+                    <div><dt>Worth knowing</dt><dd id="sheetFact">—</dd></div>
+                </dl>
+                <p class="sheet-explain" id="sheetExplain" aria-live="polite"></p>
+                <div class="sheet-q" id="sheetQ" hidden>
+                    <p class="q-label mono">WHICH PART IS THIS?</p>
+                    <div class="q-opts" id="sheetOpts"></div>
+                    <p class="q-feedback" id="sheetFb" hidden></p>
+                </div>
+                <div class="sheet-actions">
+                    <button class="btn ghost" id="sheetPaint" type="button">Paint it with the model</button>
+                    <button class="btn" id="sheetDone" type="button">Got it</button>
+                </div>
+                <div class="sheet-paint" id="sheetPaintBox" hidden>
+                    <img id="sheetImg" alt="An AI illustration of this part, not a photograph" hidden />
+                    <p class="paint-note mono">AI illustration · the model draws what the facts say, so treat it as a sketch, not a photo</p>
+                    <p class="paint-err" id="sheetPaintErr" hidden></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ LOADING ============ -->
+        <section id="view-load" class="view" hidden>
+            <div class="load-card glass">
+                <p class="eyebrow"><span class="dot"></span>Valve · <span id="loadWhat">working</span></p>
+                <h2 class="load-title" id="loadTitle">Writing the explanations…</h2>
+                <p class="load-sub" id="loadSub">One small call per open layer.</p>
+                <div class="bar"><b id="loadBar"></b></div>
+                <p class="load-err" id="loadErr" hidden></p>
+                <button id="loadRetry" class="btn" type="button" hidden>Try again</button>
+            </div>
+        </section>
+
+        <!-- ============ QUIZ ============ -->
+        <section id="view-quiz" class="view" hidden>
+            <div class="quiz-head">
+                <p class="eyebrow"><span class="dot"></span>Reassemble · <span id="quizItem">—</span></p>
+                <h2 class="quiz-title">Which part does this?</h2>
+                <p class="quiz-sub">Four descriptions, one at a time. You just read all of them.</p>
+                <div class="quiz-dots" id="quizDots" aria-hidden="true"></div>
+            </div>
+            <div class="quiz-card glass" id="quizCard">
+                <p class="quiz-q" id="quizQ">—</p>
+                <div class="quiz-opts" id="quizOpts"></div>
+            </div>
+        </section>
+
+        <!-- ============ RESULT ============ -->
+        <section id="view-result" class="view" hidden>
+            <div class="res-card glass">
+                <p class="eyebrow"><span class="dot"></span>Reassembled · <span id="resItem">—</span></p>
+                <div class="res-score"><span id="resScore">0</span><span class="res-of">/ <span id="resTotal">0</span></span></div>
+                <p class="res-tag" id="resTag">—</p>
+                <div class="res-list" id="resList"></div>
+                <p class="res-cost mono" id="resCost"></p>
+                <div class="res-actions">
+                    <button class="btn primary" id="againBtn" type="button">Another object</button>
+                    <button class="btn ghost" id="copyBtn" type="button">Copy result</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <span>Built for <a href="https://github.com/pollinations/pollinations/issues/24040" target="_blank" rel="noopener">Quest #24040 · Take it apart</a> · source on <a id="repoLink" href="https://github.com/baimoyan2005/valve" target="_blank" rel="noopener">GitHub</a></span>
+        <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener"><img src="https://pollinations.ai/badge-made-with.svg" alt="Made with pollinations.ai" height="20" /></a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="data.js"></script>
+    <script src="draw.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.54/dist/connect.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
